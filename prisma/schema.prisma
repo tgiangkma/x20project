@@ -1,0 +1,108 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id    String @id @default(cuid())
+  delete_status Int @default(1)
+  name       String @unique
+  users      User[]
+  guestMeals GuestMealRegistration[]
+}
+
+model User {
+  id            String    @id @default(cuid())
+  delete_status Int       @default(1)
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("USER") // USER or ADMIN
+
+  dob                     DateTime?
+  phone                   String?
+  emergencyContactName    String?
+  emergencyContactPhone   String?
+  startDate               DateTime?
+  jobTitle                String?
+  contractNumber          String?
+  contractDate            DateTime?
+  socialInsuranceNumber   String?
+  
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId], references: [id])
+
+  accounts      Account[]
+  sessions      Session[]
+  registrations MealRegistration[]
+  guestMealsRegistered GuestMealRegistration[]
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String? @db.Text
+  access_token       String? @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String? @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model MealRegistration {
+  id          String   @id @default(cuid())
+  delete_status Int    @default(1)
+  userId      String
+  date        DateTime // truncated to midnight
+  registeredAt DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, date])
+}
+
+model GuestMealRegistration {
+  id           String      @id @default(cuid())
+  delete_status Int        @default(1)
+  departmentId String
+  date         DateTime    // truncated to midnight
+  count        Int         @default(1)
+  note         String?     // reason or guest name
+  registeredBy String      // Admin user id
+  registeredAt DateTime    @default(now())
+
+  department   Department  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  user         User        @relation(fields: [registeredBy], references: [id])
+}
