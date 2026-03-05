@@ -5,8 +5,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-    title: 'Cổng thông tin Đăng ký Suất ăn',
-    description: 'Hệ thống đăng ký suất ăn nội bộ',
+    title: 'Cổng thông tin Công ty CP X20',
+    description: 'Hệ thống thông tin quản lý nội bộ Công ty CP X20',
 };
 
 export default function RootLayout({
